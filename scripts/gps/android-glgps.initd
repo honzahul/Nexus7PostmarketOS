@@ -1,0 +1,17 @@
+#!/sbin/openrc-run
+# /etc/init.d/android-glgps
+description="Broadcom BCM4751 GPS (Nexus 7) via proprietary glgps in Android chroot"
+command=/opt/android-gps/run-glgps.sh
+command_background=yes
+pidfile=/run/${RC_SVCNAME}.pid
+output_log=/var/log/android-glgps.log
+error_log=/var/log/android-glgps.log
+
+depend() {
+	before gpsd
+}
+
+stop_post() {
+	echo 0 > /sys/class/gpio/gpio162/value 2>/dev/null
+	return 0
+}

@@ -1,0 +1,14 @@
+#!/bin/sh
+# /usr/local/bin/n7-usb-role
+# Nexus 7: switch the micro-USB port between device mode (charging, USB network to the PC)
+# and host mode (OTG: keyboard, mouse, flash drive, USB Wi-Fi). In host mode the attached
+# device is powered from the battery and the tablet does not charge.
+R=/sys/bus/platform/devices/ci_hdrc.0/role
+case "$1" in
+	host)   echo host   > "$R" ;;
+	device|gadget) echo gadget > "$R" ;;
+	status|"") ;;
+	*) echo "usage: n7-usb-role [host|device|status]" >&2; exit 1 ;;
+esac
+echo "USB role: $(cat "$R")"
+logger -t n7-usb-role "role now $(cat "$R")"

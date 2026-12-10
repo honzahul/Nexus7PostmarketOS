@@ -1,0 +1,46 @@
+#!/bin/sh
+# /usr/local/bin/n7-dtb-fix
+# Nexus 7 (2012): device tree fixes in /boot that every kernel update overwrites.
+#  1) smb347: missing USB/HC input current limit of 1.8 A (same as stock Android).
+#     Without it the wall charger only delivers ~0.5 A and the tablet discharges while running.
+#  2) UART B (serial@70006040) for the built-in BCM4751 GPS - disabled in the mainline DTB.
+# Idempotent: only touches DTBs that are missing a fix.
+# Called from an apk post-commit hook (survives kernel updates) and at boot from /etc/local.d.
+
+CHG_NODE=/i2c@7000d000/charger@6a
+CHG_PROP=summit,usb-current-limit-microamp
+CHG_VAL=1800000
+GPS_UART=/serial@70006040
+
+changed=0
+for dtb in /boot/tegra30-asus-nexus7-*.dtb; do
+	[ -f "$dtb" ] || continue
+
+	# 1) charging
+	if fdtget "$dtb" "$CHG_NODE" compatible >/dev/null 2>&1; then
+		cur=$(fdtget -t u "$dtb" "$CHG_NODE" "$CHG_PROP" 2>/dev/null)
+		if [ "$cur" != "$CHG_VAL" ]; then
+			if fdtput -t u "$dtb" "$CHG_NODE" "$CHG_PROP" "$CHG_VAL"; then
+				logger -t n7-dtb-fix "set $CHG_PROP=$CHG_VAL in $dtb (was: ${cur:-missing})"
+				changed=1
+			else
+				logger -t n7-dtb-fix "FAILED to set $CHG_PROP in $dtb"
+			fi
+		fi
+	fi
+
+	# 2) GPS UART
+	if fdtget "$dtb" "$GPS_UART" compatible >/dev/null 2>&1; then
+		st=$(fdtget -t s "$dtb" "$GPS_UART" status 2>/dev/null)
+		if [ "$st" != "okay" ]; then
+			if fdtput -t s "$dtb" "$GPS_UART" status okay; then
+				logger -t n7-dtb-fix "enabled $GPS_UART in $dtb (was: ${st:-missing})"
+				changed=1
+			else
+				logger -t n7-dtb-fix "FAILED to enable $GPS_UART in $dtb"
+			fi
+		fi
+	fi
+done
+[ $changed = 1 ] && sync
+exit 0
