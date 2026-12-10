@@ -63,10 +63,17 @@ the same, minus the `usbipd` and PowerShell steps.
 
 ## 1. Replacing the bootloader with U-Boot
 
-The mainline kernel boots through **mainline U-Boot** (v2026.10 here), which replaces the stock
-NVIDIA/ASUS bootloader. On the Nexus 7 (2012) it is installed with the community tools
-**fusee-tools** and **re-crypt** <!-- TODO: add links to the repositories and their guide -->.
-Follow their documentation. What matters for the 3G model:
+The mainline kernel boots through **mainline U-Boot**, which replaces the stock NVIDIA/ASUS
+bootloader. On the Nexus 7 (2012) it is installed with the community tools from the
+[libre-tegra](https://codeberg.org/libre-tegra) project. Follow their documentation:
+
+| Tool | Repository | Version used |
+|---|---|---|
+| fusee-tools | <https://codeberg.org/libre-tegra/fusee-tools> | commit `04cc468` (2026-10-01) |
+| re-crypt | <https://codeberg.org/libre-tegra/re-crypt> | commit `7f3b468` (2026-10-01) |
+| U-Boot | <https://source.denx.de/u-boot/u-boot> | tag `v2026.10` |
+
+What matters for the 3G model:
 
 - The label says **ME370TG** = 3G model **tilapia**. The Wi-Fi model is **grouper** (ME370T).
   Pick the files for your model in every step.
